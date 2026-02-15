@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.exercise.mapper.DietMapper">
+
+    <select id="getDietRecords" resultType="com.example.exercise.model.DietRecord">
+        select
+            dr.id
+             , dr.diet_date
+             , cc.code_nm as diet_meal_type
+             , dr.diet_name
+             , dr.diet_amount
+             , dr.diet_cal
+             , dr.diet_remark
+             , dr.created_at
+             , dr.updated_at
+        from diet_record dr
+        left join common_code cc on cc.code_group_cd = 'MEAL_TYPE_CLASS' and cc.code = dr.diet_meal_type
+        ORDER BY dr.diet_date
+    </select>
+
+    <select id="getDietsWithDates" resultType="com.example.exercise.model.DietRecord">
+        select
+            dr.id
+            , dr.diet_date
+            , cc.code_nm as diet_meal_type
+            , dr.diet_name
+            , dr.diet_amount
+            , dr.diet_cal
+            , dr.diet_remark
+            , dr.created_at
+            , dr.updated_at
+        from diet_record dr
+        left join common_code cc on cc.code_group_cd = 'MEAL_TYPE_CLASS' and cc.code = dr.diet_meal_type
+        where 1 = 1
+        <if test="startDate != null">
+            and dr.diet_date between  #{startDate} and #{endDate}
+        </if>
+        ORDER BY dr.diet_date
+    </select>
+
+    <select id="getDietDateCal" resultType="com.example.exercise.model.DietRecord">
+        WITH RECURSIVE DateList AS (
+            SELECT
+                DATE_FORMAT(CURDATE() - INTERVAL (DAY(CURDATE()) - 1) DAY, '%Y-%m-%d') AS diet_date
+            UNION ALL
+            SELECT
+                DATE_FORMAT(STR_TO_DATE(diet_date, '%Y-%m-%d') + INTERVAL 1 DAY, '%Y-%m-%d')
+            FROM
+                DateList
+            WHERE
+                STR_TO_DATE(diet_date, '%Y-%m-%d') <![CDATA[ < ]]> LAST_DAY(CURDATE())
+        )
+        SELECT
+            0 as id
+             , dl.diet_date  -- VARCHAR(10)으로 변환
+             , '' as diet_meal_type
+             , '' as diet_name
+             , 0 as diet_amount
+             , COALESCE(SUM(dr.diet_cal), 0) AS date_cal
+             , '' as diet_remark
+             , '' as created_at
+             , '' as updated_at
+        FROM DateList dl
+        LEFT JOIN diet_record dr
+            ON dl.diet_date = DATE_FORMAT(dr.diet_date, '%Y-%m-%d')
+        GROUP BY dl.diet_date
+        ORDER BY dl.diet_date;
+    </select>
+
+    <select id="getDietToTalCaloryWithDates" resultType="int">
+        select
+            ifnull(sum(diet_cal),0)
+        from diet_record
+        where 1 = 1
+        <if test="startDate != null">
+            and diet_date between  #{startDate} and #{endDate}
+        </if>
+    </select>
+
+
+
+    <insert id="insertDietRecord" parameterType="com.example.exercise.model.DietRecord">
+        <selectKey keyProperty="id" resultType="int" order="BEFORE">
+            SELECT IFNULL(MAX(id+1),1) FROM diet_record
+        </selectKey>
+        INSERT INTO diet_record (id, diet_date, diet_meal_type, diet_name, diet_amount, diet_cal, diet_remark)
+        VALUES( #{id}
+              , #{dietDate}
+              , #{dietMealType}
+              , #{dietName}
+              , #{dietAmount}
+              , #{dietCal}
+              , #{dietRemark}
+              )
+
+    </insert>
+
+
+    <update id="updateDietRecord" parameterType="com.example.exercise.model.DietRecord">
+        UPDATE diet_record
+        SET diet_date = #{dietDate}
+          , diet_meal_type = #{dietMealType}
+          , diet_name = #{dietName}
+          , diet_amount = #{dietAmount}
+          , diet_cal = #{dietCal}
+          , diet_remark = #{dietRemark}
+        WHERE id = #{id}
+    </update>
+
+
+    <delete id="deleteDietRecord" parameterType="int">
+        delete from diet_record
+        WHERE id = #{id}
+    </delete>
+
+
+    <!-- 다른 CRUD (Create, Read, Update, Delete) 메서드들도 추가해야 함 -->
+</mapper>

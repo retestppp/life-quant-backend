@@ -1,0 +1,118 @@
+#spring.application.name=testTdd
+#spring.datasource.url=jdbc:mariadb://localhost:3306/SMTP_EMAIL
+#
+management:
+  endpoints:
+    web:
+      exposure:
+        include: env
+  endpoint:
+    env:
+      enabled: true
+#여기서 부터 옮겨옮[S]
+server:
+  port: 9081
+
+# log level =  trace -> debug -> info -> warn -> error(가장 심각)
+# 전체 로그 레벨 설정(default = info)
+logging:
+  level:
+    root: info
+    groupId:
+      artifactId: debug
+    org.mybatis: DEBUG
+    org.apache.ibatis: DEBUG
+
+#mybatis:
+#  config-location: classpath:mybatis/mybatis-config.xml
+#  mapper-locations: classpath:mapper/*.xml
+
+mybatis:
+  config-location: classpath:/mybatis/mybatis-config.xml
+  mapper-locations: classpath*:/mapper/*.xml
+#여기서 부터 옮겨옮[E]
+
+# =========================
+# ✅ MariaDB 프로필
+# =========================
+---
+spring:
+  application:
+    name: life-quant
+  mvc:
+    view:
+      prefix: /templates/
+      suffix: .html
+  config:
+    activate:
+      on-profile: mariadb
+
+  datasource:
+    url: jdbc:mariadb://localhost:3306/AI_EXERCISE
+    username: ${DB_USER}
+    password: ${DB_PASS}
+    driver-class-name: org.mariadb.jdbc.Driver
+
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      #      model: gpt-3.5-turbo
+      model: gpt-4-turbo
+      url: https://api.openai.com/v1/chat/completions
+
+    session:
+      store-type: jdbc
+      jdbc.initialize-schema: always
+
+
+# =========================
+# ✅ PostgreSQL 프로필
+# =========================
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres?currentSchema=AI_EXERCISE
+    username: ${PG_USER}
+    password: ${PG_PASS}
+    driver-class-name: org.postgresql.Driver
+
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+#      model: gpt-3.5-turbo
+      model: gpt-4-turbo
+      url: https://api.openai.com/v1/chat/completions
+
+  session:
+    store-type: jdbc
+    jdbc.initialize-schema: always
+
+# 여기서 부터 주석[S]
+#server:
+#  port: 9081
+#
+## log level =  trace -> debug -> info -> warn -> error(가장 심각)
+## 전체 로그 레벨 설정(default = info)
+#logging:
+#  level:
+#    root: info
+#    groupId:
+#      artifactId: debug
+#    org.mybatis: DEBUG
+#    org.apache.ibatis: DEBUG
+#
+##mybatis:
+##  config-location: classpath:mybatis/mybatis-config.xml
+##  mapper-locations: classpath:mapper/*.xml
+#
+#mybatis:
+#  config-location: classpath:/mybatis/mybatis-config.xml
+#  mapper-locations: classpath*:/mapper/*.xml
+# 여기서 부터 주석[E]
+
+
+

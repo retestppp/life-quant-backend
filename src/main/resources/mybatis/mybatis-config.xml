@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- mybatis-config.xml -->
+<!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <settings>
+        <!-- 카멜 케이스 VO 매핑 -->
+        <setting name="mapUnderscoreToCamelCase" value="true"/>
+
+        <!-- 쿼리 결과 필드가 null인 경우, 누락이 되서 나오지 않게 설정-->
+        <setting name="callSettersOnNulls" value="true"/>
+
+        <!-- 쿼리에 보내는 파라미터가 null인 경우, 오류가 발생하는 것 방지 -->
+        <setting name="jdbcTypeForNull" value="NULL"/>
+    </settings>
+
+<!--    <environments default="development">-->
+<!--        <environment id="development">-->
+<!--            <transactionManager type="JDBC"/>-->
+<!--            <dataSource type="POOLED">-->
+<!--                <property name="driver" value="com.mariadb.jdbc.Driver"/>-->
+<!--                <property name="url" value="jdbc:mariadb://localhost:3306/ai_exercise"/>-->
+<!--                <property name="username" value="root"/>-->
+<!--                <property name="password" value="zxczxc77@@"/>-->
+<!--            </dataSource>-->
+<!--        </environment>-->
+<!--    </environments>-->
+
+    <mappers>
+<!--        <mapper resource="mapper/*.xml"/>-->
+        <!-- 다른 매퍼들도 추가할 수 있습니다 -->
+<!--        <mapper resource="mapper/DietRecord.xml"/>-->
+<!--        <mapper resource="mapper/ExerciseRecord.xml"/>-->
+<!--        <mapper resource="mapper/PersonInfo.xml"/>-->
+    </mappers>
+</configuration>

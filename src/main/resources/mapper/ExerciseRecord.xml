@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.exercise.mapper.ExerciseMapper">
+    <select id="getExerciseRecords" resultType="com.example.exercise.model.ExerciseRecord">
+        select
+            id as num
+             , exercise_date
+             , exercise_name
+             , exercise_weight
+             , exercise_repeat_number
+             , exercise_set_number
+             , exercise_remark
+        from exercise_record
+        ORDER BY exercise_date
+    </select>
+
+    <select id="getExercisesWithDates" resultType="com.example.exercise.model.ExerciseRecord">
+        select
+            id as num
+             , exercise_date
+             , exercise_name
+             , exercise_weight
+             , exercise_repeat_number
+             , exercise_set_number
+             , exercise_remark
+        from exercise_record
+        where 1 = 1
+        <if test="startDate != null">
+            and exercise_date between  #{startDate} and #{endDate}
+        </if>
+        ORDER BY exercise_date
+    </select>
+
+
+    <insert id="insertExerciseRecord" parameterType="com.example.exercise.model.ExerciseRecord">
+        <selectKey keyProperty="id" resultType="int" order="BEFORE">
+            -- SELECT IFNULL(MAX(id+1),1) FROM exercise_record
+            SELECT COALESCE(MAX(id) + 1, 1) FROM exercise_record
+        </selectKey>
+        INSERT INTO exercise_record (id, exercise_date, exercise_name, exercise_weight, exercise_repeat_number, exercise_set_number, exercise_remark)
+        VALUES( #{id}
+              , #{exerciseDate}
+              , #{exerciseName}
+              , #{exerciseWeight}
+              , #{exerciseRepeatNumber}
+              , #{exerciseSetNumber}
+              , #{exerciseRemark}
+              )
+
+    </insert>
+
+
+    <update id="updateExerciseRecord" parameterType="com.example.exercise.model.ExerciseRecord">
+        UPDATE exercise_record
+        SET exercise_date = #{exerciseDate}
+          , exercise_name = #{exerciseName}
+          , exercise_weight = #{exerciseWeight}
+          , exercise_repeat_number = #{exerciseRepeatNumber}
+          , exercise_set_number = #{exerciseSetNumber}
+          , exercise_remark = #{exerciseRemark}
+        WHERE id = #{id}
+    </update>
+
+
+    <delete id="deleteExerciseRecord" parameterType="int">
+        delete from exercise_record
+        WHERE id = #{id}
+    </delete>
+
+
+    <!-- 다른 CRUD (Create, Read, Update, Delete) 메서드들도 추가해야 함 -->
+</mapper>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.exercise.mapper.PersonInfoMapper">
+
+    <select id="getPersonInfos" resultType="com.example.exercise.model.PersonInfo">
+        SELECT
+            id,
+            name,
+            gender,
+            height,
+            weight,
+            age,
+            adjust_cal
+        FROM person_info
+    </select>
+
+    <select id="getPersonInfo" resultType="com.example.exercise.model.PersonInfo" parameterType="int">
+        SELECT * from person_info
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insertPersonInfo" parameterType="com.example.exercise.model.PersonInfo">
+        <selectKey keyProperty="id" resultType="int" order="BEFORE">
+            -- SELECT IFNULL(MAX(id+1),1) FROM person_info
+            SELECT COALESCE(MAX(id) + 1, 1) FROM person_info
+        </selectKey>
+        INSERT INTO Person_info (id, name, gender, height, weight, age, adjust_cal)
+        VALUES (#{id}, #{name}, #{gender}, #{height}, #{weight}, #{age}, #{adjustCal})
+    </insert>
+
+    <update id="updatePersonInfo" parameterType="com.example.exercise.model.PersonInfo">
+        UPDATE person_info
+        SET name = #{name},
+            gender = #{gender},
+            height = #{height},
+            weight = #{weight},
+            age = #{age},
+            adjust_cal = #{adjustCal}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deletePersonInfo" parameterType="int">
+        DELETE FROM person_info
+        WHERE id = #{id}
+    </delete>
+
+</mapper>
